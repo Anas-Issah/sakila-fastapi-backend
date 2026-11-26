@@ -207,6 +207,17 @@ async def delete_customer(customer_id:int,conn):
     
     await customer_repo.delete_customer(customer_id,conn)
 
+    try:
+        cached_key = f"customer{customer_id}"
+        redis_client = await get_redis()
+        
+        if redis_client is not None:
+            await redis_client.delete(cached_key)
+
+    except redis_exceptions.ConnectionError:
+            logger.warning("Redis is unreachable")
+            
+
     return {
         "stutuse_code":200,
         "details":f"customer with ID {customer_id} successfully deleted."
