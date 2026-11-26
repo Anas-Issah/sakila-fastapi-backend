@@ -17,6 +17,8 @@ logger = logging.getLogger(__name__)
 async def get_customer(customer_id:int,conn):
 
     cached_key = f"customer{customer_id}"
+    redis_client = None
+
     try:
         
         redis_client = await get_redis()
@@ -27,7 +29,7 @@ async def get_customer(customer_id:int,conn):
         if cached_customer is not None:    
                 return json.loads(cached_customer)
 
-    except redis_exceptions.ConnectionError:
+    except redis_exceptions.RedisError:
         logger.warning("Redis is unreachable")
 
     customer = await customer_repo.get_customer(customer_id,conn)
@@ -46,7 +48,7 @@ async def get_customer(customer_id:int,conn):
         if redis_client is not None:
             await redis_client.set(cached_key,json.dumps(returned_customer),ex=60)
 
-    except redis_exceptions.ConnectionError:
+    except redis_exceptions.RedisError:
         logger.warning("Redis is unreachable")
 
     return returned_customer
@@ -214,7 +216,7 @@ async def delete_customer(customer_id:int,conn):
         if redis_client is not None:
             await redis_client.delete(cached_key)
 
-    except redis_exceptions.ConnectionError:
+    except redis_exceptions.RedisError:
             logger.warning("Redis is unreachable")
             
 
