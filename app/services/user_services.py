@@ -1,23 +1,21 @@
-import os
-import uuid
-import time
-import jwt
-from pwdlib import PasswordHash
-from datetime import datetime, timezone, timedelta
-from pathlib import Path
-from dotenv import load_dotenv
 import logging
+import os
+import time
+import uuid
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
-from app.api.dependencies import get_redis
+import jwt
 import redis.exceptions as redis_exceptions
-
+from dotenv import load_dotenv
 from fastapi.exceptions import HTTPException
 from fastapi.security import OAuth2PasswordBearer
-from fastapi import Depends
+from pwdlib import PasswordHash
 
-from app.exceptions.users import UsernameTaken, UserNotFound, WrongUserPassword
 import app.repositories.users as repo_users
+from app.api.dependencies import currentUserDep, get_redis, revoked_refresh_tokens
 from app.core.app_logging import logging_setup
+from app.exceptions.users import UsernameTaken, UserNotFound, WrongUserPassword
 
 oauth2_scheme = OAuth2PasswordBearer("/api/v1/users/login")
 
@@ -26,7 +24,7 @@ load_dotenv(Path.cwd().parent / "app" / ".env")
 SECRET_KEY = os.getenv("SECRET_KEY")
 ALGORITHM = str(os.getenv("ALGORITHM"))
 
-revoked_refresh_tokens = set()
+
 user_requests = {}
 
 logging_setup()
@@ -67,7 +65,7 @@ def create_token(user_id: str, username: str, token_type: str):
         "username": username,
         "token_type": token_type,
         "jti": str(uuid.uuid4()),
-        "exp": datetime.now(timezone.utc) + expire_delta,
+        "exp": datetime.now(UTC) + expire_delta,
     }
 
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
@@ -125,7 +123,6 @@ def refresh_token(token):
 
     user_id = payload["user_id"]
     username = payload["username"]
-    token_type = payload["token_type"]
 
     if not payload["token_type"] == "refresh":
         raise HTTPException(status_code=401, detail="refresh token needed")
@@ -138,8 +135,6 @@ def refresh_token(token):
     access_token = create_token(user_id, username, "access")
     refreh_token = create_token(user_id, username, "refresh")
 
-    print("Token refreshed")
-
     return {
         "access_token": access_token,
         "refresh_token": refreh_token,
@@ -147,26 +142,9 @@ def refresh_token(token):
     }
 
 
-def get_current_user(token: str = Depends(oauth2_scheme)):
-
-    try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-
-        if payload["jti"] in revoked_refresh_tokens:
-            raise HTTPException(status_code=401, detail="Revoked token")
-
-    except jwt.ExpiredSignatureError:
-        raise HTTPException(status_code=401, detail="expired token")
-
-    except jwt.InvalidTokenError:
-        raise HTTPException(status_code=401, detail="invalid token")
-
-    return payload
-
-
 def user_rate_limit(rate: int, window: int):
 
-    async def rate_limit_checker(payload=Depends(get_current_user)):
+    async def rate_limit_checker(payload: currentUserDep):
 
         now_ms = time.time_ns() // 1_000_000
 
@@ -200,8 +178,8 @@ def user_rate_limit(rate: int, window: int):
         try:
             await delete_local_rate_limit(now_ms, window)
 
-        except:
-            pass
+        except Exception:
+            logger.exception("python dictionary rate limitter error")
 
         logger.info("redis unavailable:using python dictionary for rate limiting")
 

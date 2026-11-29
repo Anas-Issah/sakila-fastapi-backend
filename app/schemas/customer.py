@@ -1,4 +1,3 @@
-from typing import Optional
 from pydantic import BaseModel, field_validator
 
 from app.exceptions.customer import CustomerValueError
@@ -17,12 +16,12 @@ class CustomerNotFound(BaseModel):
 
 
 class CustomerSearch(BaseModel):
-    first_name: Optional[str] = None
-    last_name: Optional[str] = None
+    first_name: str | None = None
+    last_name: str | None = None
 
     @field_validator("first_name", "last_name")
     @classmethod
-    def name_can_not_be_blank(cls, value: Optional[str]) -> Optional[str]:
+    def name_can_not_be_blank(cls, value: str | None) -> str | None:
 
         if value is None:
             return None

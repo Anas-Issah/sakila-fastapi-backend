@@ -2,9 +2,8 @@ from fastapi import APIRouter
 
 from .customers import router as customer_router
 from .films import router as film_router
-from .users import router as user_router
 from .health import router as health_router
-
+from .users import router as user_router
 
 api_v1_router = APIRouter(prefix="/api/v1")
 

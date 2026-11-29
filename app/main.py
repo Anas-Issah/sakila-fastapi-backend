@@ -1,39 +1,35 @@
+import logging
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from fastapi.exceptions import RequestValidationError
-
 from psycopg.errors import Error as DatabaseError
+from redis.exceptions import ConnectionError, RedisError, TimeoutError
 
-from contextlib import asynccontextmanager
-import logging
-
-from redis.exceptions import ConnectionError, TimeoutError, RedisError
-
-from app.core.redis_config import redis_manager
-from app.database.connection import database_manager
 from app.api.v1.router import api_v1_router
 from app.core.app_logging import logging_setup
+from app.core.redis_config import redis_manager
+from app.database.connection import database_manager
 from app.exceptions.customer import (
-    CustomerNotFound,
-    CustomersNotFound,
-    CustomerSearchError,
-    CustomerValueError,
-    CustomerHistoryError,
-    CustomerPaymentError,
     AddCustomerError,
-    StoreIDError,
     AddressIDError,
+    CustomerHistoryError,
+    CustomerNotFound,
+    CustomerPaymentError,
+    CustomerSearchError,
+    CustomersNotFound,
+    CustomerValueError,
     StoreExistError,
-    AddressExistError,
+    StoreIDError,
 )
-
-from app.exceptions.film import FilmsNotFound, FilmNotFound, FilmTitleError
+from app.exceptions.film import FilmNotFound, FilmsNotFound, FilmTitleError
 from app.exceptions.users import (
     UsernamePasswordValueError,
     UsernameTaken,
-    WrongUserPassword,
     UserNotFound,
+    WrongUserPassword,
 )
 
 logging_setup()

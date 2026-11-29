@@ -1,8 +1,8 @@
 import os
 from pathlib import Path
-from dotenv import load_dotenv
-import psycopg
 
+import psycopg
+from dotenv import load_dotenv
 
 load_dotenv(Path.cwd().parent / "app" / ".env")
 

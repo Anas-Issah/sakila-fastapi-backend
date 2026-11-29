@@ -1,7 +1,7 @@
-from app.services.customer_services import get_customer, delete_customer
+import pytest
 from conftest import calls
 
-import pytest
+from app.services.customer_services import delete_customer, get_customer
 
 
 @pytest.mark.asyncio
@@ -33,6 +33,7 @@ async def test_delete_customer_function(
     }
 
     response = await delete_customer(1, False)
+    assert response["status_code"] == 200
     assert fake_redis.data.pop("customer1", None) == None
 
 

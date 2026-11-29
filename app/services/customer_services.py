@@ -1,24 +1,22 @@
 import json
 import logging
-from fastapi.exceptions import RequestValidationError
-
-import app.repositories.customer_repository as customer_repo
-from app.exceptions.customer import (
-    CustomerNotFound,
-    CustomersNotFound,
-    CustomerSearchError,
-    CustomerHistoryError,
-    CustomerPaymentError,
-    StoreIDError,
-    AddressIDError,
-    AddCustomerError,
-    StoreExistError,
-    AddressExistError,
-)
 
 import redis.exceptions as redis_exceptions
 
+import app.repositories.customer_repository as customer_repo
 from app.api.dependencies import get_redis
+from app.exceptions.customer import (
+    AddCustomerError,
+    AddressExistError,
+    AddressIDError,
+    CustomerHistoryError,
+    CustomerNotFound,
+    CustomerPaymentError,
+    CustomerSearchError,
+    CustomersNotFound,
+    StoreExistError,
+    StoreIDError,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -100,7 +98,7 @@ async def search_customers(first_name: str | None, last_name: str | None, conn):
 async def get_customers(page: int | None, limit: int | None, conn):
 
     if page != None:
-        if page < 0:
+        if page <= 0:
             raise ValueError
 
         if limit is None:
@@ -225,6 +223,6 @@ async def delete_customer(customer_id: int, conn):
         logger.warning("Redis is unreachable")
 
     return {
-        "stutuse_code": 200,
+        "status_code": 200,
         "details": f"customer with ID {customer_id} successfully deleted.",
     }

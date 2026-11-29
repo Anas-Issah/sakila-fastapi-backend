@@ -1,6 +1,3 @@
-from app.services.customer_services import get_customer
-
-
 def test_get_customer(auth_client, mock_customer_service):
 
     response = auth_client.get("/api/v1/customers/1")

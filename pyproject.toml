@@ -2,3 +2,7 @@
 [tool.pytest.ini_options]
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["app/tests"]
+pythonpath = ["."]
+
+[tool.ruff.lint]
+ignore = ["EXE002"]

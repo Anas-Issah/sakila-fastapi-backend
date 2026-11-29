@@ -1,5 +1,5 @@
-from fastapi.security import OAuth2AuthorizationCodeBearer
 from fastapi import APIRouter, Request
+from fastapi.security import OAuth2AuthorizationCodeBearer
 
 router = APIRouter(prefix="/oauth", tags=["AUTHORIZATION"])
 
@@ -18,8 +18,6 @@ async def authorize(client_id: str, redirect_uri: str, state: str):
 
     if state:
         redirect_uri += f"&state={state}"
-
-    return
 
 
 @router.post("/oauth/token")

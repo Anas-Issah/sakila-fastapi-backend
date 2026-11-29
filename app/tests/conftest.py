@@ -1,14 +1,11 @@
 import pytest
 from fastapi.testclient import TestClient
-
-from app.main import app
-from app.api.dependencies import get_db
-from app.services.user_services import get_current_user
-from app.services import customer_services
-from app.services import film_services
-from app.repositories import customer_repository
-
 from redis.exceptions import RedisError
+
+from app.api.dependencies import get_current_user, get_db
+from app.main import app
+from app.repositories import customer_repository
+from app.services import customer_services, film_services
 
 
 @pytest.fixture(scope="function")
@@ -76,10 +73,7 @@ class FakeRedis:
 
     async def delete(self, key):
 
-        try:
-            del self.data[key]
-        except:
-            pass
+        self.data.pop(key, None)
 
 
 class FakeRedisWithGetError(FakeRedis):

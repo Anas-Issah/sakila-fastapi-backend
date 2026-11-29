@@ -1,11 +1,13 @@
-from fastapi import APIRouter, HTTPException, Depends, Query
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query
 from fastapi.security import OAuth2PasswordBearer
 
-from ..dependencies import get_db
 from app.schemas.films import FilmResponse, TitleSearch
-import app.services.film_services as film_services
-from app.services.user_services import get_current_user, user_rate_limit
+from app.services import film_services
+from app.services.user_services import user_rate_limit
 
+from ..dependencies import DbDep, currentUserDep
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/users/login")
 
@@ -17,9 +19,7 @@ router = APIRouter(prefix="/films", tags=["Films"])
     response_model=FilmResponse,
     dependencies=[Depends(user_rate_limit(10, 60000))],
 )
-async def get_film(
-    film_id: int, conn=Depends(get_db), current_user=Depends(get_current_user)
-):
+async def get_film(film_id: int, conn: DbDep, current_user: currentUserDep):
 
     return await film_services.get_film(film_id, conn)
 
@@ -30,10 +30,10 @@ async def get_film(
     dependencies=[Depends(user_rate_limit(10, 60000))],
 )
 async def get_films(
+    conn: DbDep,
+    current_user: currentUserDep,
     page: int | None = None,
     limit: int | None = None,
-    conn=Depends(get_db),
-    current_user=Depends(get_current_user),
 ):
 
     return await film_services.get_films(page, limit, conn)
@@ -45,9 +45,9 @@ async def get_films(
     dependencies=[Depends(user_rate_limit(10, 60000))],
 )
 async def search_by_title(
-    film_title: TitleSearch = Query(),
-    conn=Depends(get_db),
-    current_user=Depends(get_current_user),
+    current_user: currentUserDep,
+    conn: DbDep,
+    film_title: Annotated[TitleSearch, Query()],
 ):
 
     return await film_services.search_by_title(film_title.title, conn)

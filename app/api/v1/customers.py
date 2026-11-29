@@ -1,12 +1,12 @@
 from typing import Annotated
+
 from fastapi import APIRouter, Depends, Query
-from fastapi.security import OAuth2PasswordBearer
 
-from ..dependencies import get_db
-import app.services.customer_services as customer_services
 from app.schemas import CustomerResponse, CustomerSearch, NewCustomer
-from app.services.user_services import get_current_user, user_rate_limit
+from app.services import customer_services
+from app.services.user_services import user_rate_limit
 
+from ..dependencies import DbDep, currentUserDep
 
 router = APIRouter(prefix="/customers", tags=["Customers"])
 
@@ -16,9 +16,7 @@ router = APIRouter(prefix="/customers", tags=["Customers"])
     response_model=CustomerResponse,
     dependencies=[Depends(user_rate_limit(10, 60000))],
 )
-async def get_customer(
-    customer_id: int, conn=Depends(get_db), current_user=Depends(get_current_user)
-):
+async def get_customer(customer_id: int, conn: DbDep, current_user: currentUserDep):
 
     return await customer_services.get_customer(customer_id, conn)
 
@@ -29,10 +27,10 @@ async def get_customer(
     dependencies=[Depends(user_rate_limit(10, 60000))],
 )
 async def get_customers(
+    conn: DbDep,
+    current_user: currentUserDep,
     offset: int | None = None,
     limit: int | None = None,
-    conn=Depends(get_db),
-    current_user=Depends(get_current_user),
 ):
 
     return await customer_services.get_customers(offset, limit, conn)
@@ -45,8 +43,8 @@ async def get_customers(
 )
 async def search_customer(
     customer: Annotated[CustomerSearch, Query()],
-    conn=Depends(get_db),
-    current_user=Depends(get_current_user),
+    conn: DbDep,
+    current_user: currentUserDep,
 ):
 
     return await customer_services.search_customers(
@@ -58,7 +56,7 @@ async def search_customer(
     "/{customer_id}/rentals", dependencies=[Depends(user_rate_limit(10, 60000))]
 )
 async def get_customer_rental_history(
-    customer_id: int, conn=Depends(get_db), current_user=Depends(get_current_user)
+    customer_id: int, conn: DbDep, current_user: currentUserDep
 ):
 
     return await customer_services.get_customer_rental_history(customer_id, conn)
@@ -68,7 +66,7 @@ async def get_customer_rental_history(
     "/{customer_id}/payment", dependencies=[Depends(user_rate_limit(10, 60000))]
 )
 async def get_customer_payment_history(
-    customer_id: int, conn=Depends(get_db), current_user=Depends(get_current_user)
+    customer_id: int, conn: DbDep, current_user: currentUserDep
 ):
 
     return await customer_services.get_customer_payment_history(customer_id, conn)
@@ -76,7 +74,7 @@ async def get_customer_payment_history(
 
 @router.post("", dependencies=[Depends(user_rate_limit(10, 60000))])
 async def add_customer(
-    customer: NewCustomer, conn=Depends(get_db), current_user=Depends(get_current_user)
+    customer: NewCustomer, conn: DbDep, current_user: currentUserDep
 ):
 
     return await customer_services.add_customer(
@@ -90,8 +88,6 @@ async def add_customer(
 
 
 @router.delete("/{customer_id}")
-async def delete_customer(
-    customer_id: int, conn=Depends(get_db), current_user=Depends(get_current_user)
-):
+async def delete_customer(customer_id: int, conn: DbDep, current_user: currentUserDep):
 
     return await customer_services.delete_customer(customer_id, conn)
