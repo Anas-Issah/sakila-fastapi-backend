@@ -6,6 +6,7 @@ from app.api.dependencies import get_db
 from app.services.user_services import get_current_user
 from app.services import customer_services
 from app.services import film_services
+from app.repositories import customer_repository
 
 @pytest.fixture(scope="function")
 def client():
@@ -56,3 +57,56 @@ def mock_film_service(monkeypatch):
         }
     
     monkeypatch.setattr(film_services,"get_film",fake_get_film)
+
+
+
+class FakeRedis():
+
+    def __init__(self):
+        self.data = { }
+
+    async def set(self,key,customer_data,ex=None):
+        self.data[key] = customer_data
+
+    async def get(self,key):
+
+        return self.data.get(key)
+
+    async def delete(self,key):
+
+        try:
+           del self.data[key]
+        except:
+            pass
+
+
+@pytest.fixture(scope="function")
+def fake_redis(monkeypatch):
+    fake = FakeRedis()
+    async def fake_get_redis():
+        return fake
+    
+    monkeypatch.setattr(customer_services,"get_redis",fake_get_redis)
+    yield fake
+
+calls = []
+@pytest.fixture(scope="function")
+def mock_get_customer_service(monkeypatch):
+    
+    async def fake_get_customer(customer_id: int, conn):
+
+        calls.append(1)
+
+        return (
+            customer_id,"Mary","Smith","mary_smith@example.com"
+        )
+
+    monkeypatch.setattr(customer_repository,"get_customer",fake_get_customer)
+
+@pytest.fixture
+def mock_delete_customer_service(monkeypatch):
+    async def fake_delete_customer(customer_id:int,conn):
+
+        return True
+    
+    monkeypatch.setattr(customer_repository,"delete_customer",fake_delete_customer)
