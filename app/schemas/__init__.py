@@ -1,2 +1,1 @@
-from .customer import (CustomerNotFound,CustomerResponse,CustomerSearch,
-                       NewCustomer)
+from .customer import CustomerNotFound, CustomerResponse, CustomerSearch, NewCustomer

@@ -1,4 +1,3 @@
-
 from redis.exceptions import ConnectionError
 from app.core.redis_config import redis_manager
 from app.database.connection import database_manager
@@ -19,4 +18,4 @@ async def get_db():
         raise DatabaseError
 
     async with database_manager.pool.connection() as conn:
-        yield conn 
+        yield conn

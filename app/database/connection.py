@@ -6,8 +6,8 @@ from psycopg_pool import AsyncConnectionPool
 
 load_dotenv()
 
-class DatabaseManager:
 
+class DatabaseManager:
     def __init__(self):
         self.pool: AsyncConnectionPool | None = None
 
@@ -19,19 +19,19 @@ class DatabaseManager:
         DB_USER = os.getenv("DB_USER")
         DB_PORT = os.getenv("DB_PORT")
 
-        
-        self.pool =  AsyncConnectionPool(
+        self.pool = AsyncConnectionPool(
             f"dbname={DB_NAME} user={DB_USER} host={DB_HOST} password={DB_PASSWORD} port={DB_PORT}",
-            min_size=5,max_size=10,
-            open=False
+            min_size=5,
+            max_size=10,
+            open=False,
         )
 
         await self.pool.open()
-    
+
     async def close_database(self):
 
         if self.pool:
             await self.pool.close()
 
-database_manager = DatabaseManager()
 
+database_manager = DatabaseManager()
