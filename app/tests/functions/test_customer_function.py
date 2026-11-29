@@ -33,3 +33,11 @@ async def test_delete_customer_function(fake_redis,mock_get_customer_service,moc
     
     response = await delete_customer(1,False)
     assert fake_redis.data.pop("customer1",None) == None
+
+@pytest.mark.asyncio
+async def test_get_customer_redis_down(fake_redis_down,mock_get_customer_service):
+
+    response = await get_customer(1,False)
+
+    assert response["customer_id"] == 1
+    

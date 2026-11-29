@@ -8,6 +8,8 @@ from app.services import customer_services
 from app.services import film_services
 from app.repositories import customer_repository
 
+from redis.exceptions import RedisError
+
 @pytest.fixture(scope="function")
 def client():
     def override_get_db():
@@ -79,6 +81,15 @@ class FakeRedis():
         except:
             pass
 
+class FakeRedisWithGetError(FakeRedis):
+    
+    async def get(self,key):
+
+        raise RedisError
+
+    async def set(self,key,customer_dat,ex=None):
+    
+        raise RedisError
 
 @pytest.fixture(scope="function")
 def fake_redis(monkeypatch):
@@ -110,3 +121,14 @@ def mock_delete_customer_service(monkeypatch):
         return True
     
     monkeypatch.setattr(customer_repository,"delete_customer",fake_delete_customer)
+
+
+@pytest.fixture(scope="function")
+def fake_redis_down(monkeypatch):
+    fake = FakeRedisWithGetError()
+    async def fake_return_redis_down():
+        return fake
+
+    monkeypatch.setattr(customer_services,"get_redis",fake_return_redis_down)
+
+    yield fake
