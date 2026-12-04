@@ -19,8 +19,10 @@ jobs:
           python-version: "3.14"
 
       - name: Install ruff
+        run:  python -m pip Install --upgrade pip && pip Install ruff
+
+      - name: Run ruff linter
         run:  ruff check .
 
       - name: Run ruff formatter check
         run: ruff format --check .
-        
